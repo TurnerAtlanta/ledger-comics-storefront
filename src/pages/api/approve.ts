@@ -1,38 +1,65 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { randomToken, sha256Hex } from '../../lib/tokens';
 
 export const prerender = false;
+
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+const page = (body: string, status = 200) =>
+  new Response(
+    `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><body style="font-family:system-ui;max-width:640px;margin:30px auto;padding:0 16px">${body}`,
+    { status, headers: { 'content-type': 'text/html; charset=utf-8' } }
+  );
 
 export const POST: APIRoute = async ({ request }) => {
   const f = await request.formData();
   const key = String(f.get('key') || '');
   const id = String(f.get('id') || '');
   if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) return new Response('Not found', { status: 404 });
+  if (!env.GUMROAD_TOKEN) return page('<p>GUMROAD_TOKEN is not set.</p>', 500);
 
   const db = env.ledger_comics_db;
   const claim: any = await db
     .prepare("SELECT * FROM print_claims WHERE id = ? AND status = 'pending'")
     .bind(id)
     .first();
-  if (!claim) return new Response('Claim not found or already approved', { status: 404 });
+  if (!claim) return page('<p>Claim not found or already approved.</p>', 404);
 
-  const orderId = crypto.randomUUID();
-  const token = randomToken();
-  const tokenHash = await sha256Hex(token);
-  const expires = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
+  // Find the Gumroad product ID from the product URL (or use GUMROAD_PRODUCT_ID if set).
+  let productId = (env as any).GUMROAD_PRODUCT_ID as string | undefined;
+  if (!productId || productId.startsWith('PASTE')) {
+    const slug = new URL(env.GUMROAD_URL).pathname.split('/').filter(Boolean).pop();
+    const pr = await fetch(`https://api.gumroad.com/v2/products?access_token=${encodeURIComponent(env.GUMROAD_TOKEN)}`);
+    const pj: any = await pr.json().catch(() => ({}));
+    const match = (pj.products || []).find(
+      (x: any) => x.custom_permalink === slug || String(x.short_url || '').endsWith('/' + slug)
+    );
+    if (!match) return page(`<h1>Product not found</h1><p>No Gumroad product matches ${esc(String(slug))}.</p>`, 502);
+    productId = match.id;
+  }
 
-  await db.batch([
-    db.prepare("INSERT INTO orders (id, stripe_session_id, email, product_id, amount_total_cents, currency, status) VALUES (?, ?, ?, ?, 0, 'usd', 'print_claim')")
-      .bind(orderId, 'print-' + claim.id, claim.email, claim.product_id),
-    db.prepare('INSERT INTO download_tokens (id, order_id, product_id, token_hash, expires_at) VALUES (?, ?, ?, ?, ?)')
-      .bind(crypto.randomUUID(), orderId, claim.product_id, tokenHash, expires),
-    db.prepare("UPDATE print_claims SET status = 'approved' WHERE id = ?").bind(claim.id),
-  ]);
+  // Single-use, 100%-off Gumroad code for this one buyer.
+  const code = 'LEDGER1-' + crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase();
+  const res = await fetch(`https://api.gumroad.com/v2/products/${productId}/offer_codes`, {
+    method: 'POST',
+    body: new URLSearchParams({
+      access_token: env.GUMROAD_TOKEN,
+      name: code,
+      amount_off: '100',
+      offer_type: 'percent',
+      max_purchase_count: '1',
+    }),
+  });
+  const j: any = await res.json().catch(() => ({}));
+  if (!j.success) return page(`<h1>Gumroad error</h1><pre>${esc(JSON.stringify(j))}</pre>`, 502);
 
-  const link = `${env.SITE_URL}/download/${token}`;
-  return new Response(
-    `<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;max-width:640px;margin:30px auto"><h1>Approved</h1><p>Email this link to <strong>${claim.email}</strong> (valid 30 days, 5 downloads):</p><p><a href="${link}">${link}</a></p>`,
-    { headers: { 'content-type': 'text/html; charset=utf-8' } }
+  await db
+    .prepare("UPDATE print_claims SET status = 'approved', gumroad_code = ? WHERE id = ?")
+    .bind(code, claim.id)
+    .run();
+
+  const link = `${env.GUMROAD_URL}/${code}`;
+  return page(
+    `<h1>Approved</h1><p>Email this link to <strong>${esc(claim.email)}</strong> (works once, 100% off):</p><p><a href="${esc(link)}">${esc(link)}</a></p>`
   );
 };
