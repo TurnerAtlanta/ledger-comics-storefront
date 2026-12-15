@@ -1,0 +1,35 @@
+---
+const { title = 'LEDGER Comics', description = 'LEDGER: budgeting comics by Grant Ledger.' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+    <style is:global>
+      :root{--bg:#fbf8f1;--fg:#14181f;--mut:#555d6b;--card:#fff;--bd:#e4ddcc;--acc:#0f6b4f;--btn:#14181f;--btnfg:#fff}
+      @media(prefers-color-scheme:dark){:root{--bg:#0e1116;--fg:#f2efe6;--mut:#a3abb8;--card:#171c24;--bd:#2a313c;--acc:#4cd6a1;--btn:#ffc928;--btnfg:#14181f}}
+      *{box-sizing:border-box}
+      body{margin:0;font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+      .w{max-width:1000px;margin:0 auto;padding:0 20px}
+      a{color:var(--acc)}
+      a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+      nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+      nav strong{letter-spacing:.12em}
+      footer{border-top:1px solid var(--bd);margin-top:60px;padding:24px 0;color:var(--mut);font-size:14px}
+      .btn{display:inline-block;background:var(--btn);color:var(--btnfg);font-weight:800;padding:14px 24px;border-radius:12px;border:0;cursor:pointer;font-size:1rem;text-decoration:none}
+      .btn.alt{background:transparent;color:var(--fg);border:2px solid var(--fg)}
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <nav aria-label="Main"><a href="/" style="text-decoration:none;color:inherit"><strong>LEDGER</strong></a><a href="/redeem">Free digital copy</a></nav>
+    </div>
+    <slot />
+    <footer><div class="w">&copy; Grant Ledger. Educational content only, not individual financial advice.</div></footer>
+  </body>
+</html>

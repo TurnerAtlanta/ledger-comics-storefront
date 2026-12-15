@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Free digital copy | LEDGER" description="Bought the print edition on Lulu? Claim your free digital download.">
+  <main class="w" style="padding:30px 0;max-width:520px">
+    <h1>Get your free digital copy</h1>
+    <p>Bought LEDGER Book 1 in print on Lulu? Enter your email and Lulu order number. We verify the order and email your download link, usually within 24 hours.</p>
+    <form method="POST" action="/api/redeem">
+      <p><label for="email">Email</label><br /><input id="email" name="email" type="email" required autocomplete="email" style="width:100%;padding:10px" /></p>
+      <p><label for="order">Lulu order number</label><br /><input id="order" name="order" required style="width:100%;padding:10px" /></p>
+      <button class="btn" type="submit">Request my download</button>
+    </form>
+  </main>
+</Base>
