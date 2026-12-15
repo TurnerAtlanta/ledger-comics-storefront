@@ -16,7 +16,7 @@ export const POST: APIRoute = async ({ request }) => {
   const key = String(f.get('key') || '');
   const id = String(f.get('id') || '');
   if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) return new Response('Not found', { status: 404 });
-  if (!env.GUMROAD_TOKEN || !env.GUMROAD_PRODUCT_ID) return page('<p>GUMROAD_TOKEN or GUMROAD_PRODUCT_ID is not set.</p>', 500);
+  if (!env.GUMROAD_TOKEN) return page('<p>GUMROAD_TOKEN is not set.</p>', 500);
 
   const db = env.ledger_comics_db;
   const claim: any = await db
@@ -25,9 +25,22 @@ export const POST: APIRoute = async ({ request }) => {
     .first();
   if (!claim) return page('<p>Claim not found or already approved.</p>', 404);
 
+  // Find the Gumroad product ID from the product URL (or use GUMROAD_PRODUCT_ID if set).
+  let productId = (env as any).GUMROAD_PRODUCT_ID as string | undefined;
+  if (!productId || productId.startsWith('PASTE')) {
+    const slug = new URL(env.GUMROAD_URL).pathname.split('/').filter(Boolean).pop();
+    const pr = await fetch(`https://api.gumroad.com/v2/products?access_token=${encodeURIComponent(env.GUMROAD_TOKEN)}`);
+    const pj: any = await pr.json().catch(() => ({}));
+    const match = (pj.products || []).find(
+      (x: any) => x.custom_permalink === slug || String(x.short_url || '').endsWith('/' + slug)
+    );
+    if (!match) return page(`<h1>Product not found</h1><p>No Gumroad product matches ${esc(String(slug))}.</p>`, 502);
+    productId = match.id;
+  }
+
   // Single-use, 100%-off Gumroad code for this one buyer.
   const code = 'LEDGER1-' + crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase();
-  const res = await fetch(`https://api.gumroad.com/v2/products/${env.GUMROAD_PRODUCT_ID}/offer_codes`, {
+  const res = await fetch(`https://api.gumroad.com/v2/products/${productId}/offer_codes`, {
     method: 'POST',
     body: new URLSearchParams({
       access_token: env.GUMROAD_TOKEN,
