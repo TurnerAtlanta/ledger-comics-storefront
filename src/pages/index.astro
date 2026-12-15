@@ -1,17 +1,18 @@
 ---
-
+import Base from '../layouts/Base.astro';
+const LULU = 'https://www.lulu.com/shop/grant-ledger/ledger-book-1/paperback/product-e7v22wm.html';
+const GUM = 'https://hunterjames88.gumroad.com/l/ledger-B1-TheNumberLies';
 ---
-
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base title="The Number Lies | LEDGER Book 1 Budgeting Comic" description="$847 in the bank. $16 you can actually spend. Which number is lying? LEDGER Book 1: a 24-page budgeting comic with a worksheet and 7-day challenge.">
+  <main class="w" style="padding:30px 0">
+    <p style="color:var(--acc);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px">LEDGER Book 1</p>
+    <h1 style="font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;margin:.2em 0">The Number Lies</h1>
+    <p style="font-size:1.25rem;color:var(--mut);max-width:640px">$847 in the bank. $16 you can actually spend. Which number is lying?</p>
+    <p style="max-width:640px">A 24-page budgeting comic that teaches the bookkeeper's first rule: a bank balance is not available money. Includes a worksheet, glossary, tear-out checklist, mistakes-and-fixes page and a 7-day challenge.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin:24px 0">
+      <a class="btn" href={LULU} target="_blank" rel="noopener">Buy the print book $14.99</a>
+      <a class="btn alt" href={GUM} target="_blank" rel="noopener">Buy the digital download</a>
+    </div>
+    <p style="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;max-width:640px"><strong>Bought the print book on Lulu?</strong> Your digital copy is free. <a href="/redeem">Claim it here</a>.</p>
+  </main>
+</Base>

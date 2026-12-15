@@ -1,6 +1,6 @@
 name = "ledger-comics"
 compatibility_date = "2026-09-08"
-pages_build_output_dir = "dist"
+main = "@astrojs/cloudflare/entrypoints/server"
   
 [[d1_databases]]
 binding = "ledger_comics_db"
@@ -13,3 +13,5 @@ binding = "ledger_comics_files"
 
 [vars]
 SITE_URL = "https://ledger.turneratlanta.com"
+LULU_URL = "https://www.lulu.com/shop/grant-ledger/ledger-book-1/paperback/product-e7v22wm.html"
+GUMROAD_URL = "https://hunterjames88.gumroad.com/l/ledger-B1-TheNumberLies"

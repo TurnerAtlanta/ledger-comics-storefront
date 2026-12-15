@@ -1,0 +1,26 @@
+---
+import { env } from 'cloudflare:workers';
+export const prerender = false;
+const key = Astro.url.searchParams.get('key') || '';
+if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) {
+  return new Response('Not found', { status: 404 });
+}
+const { results } = await env.ledger_comics_db
+  .prepare("SELECT id, email, lulu_order, created_at FROM print_claims WHERE status = 'pending' ORDER BY created_at")
+  .all();
+---
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>Pending claims</title></head>
+  <body style="font-family:system-ui;max-width:720px;margin:30px auto;padding:0 16px">
+    <h1>Pending print claims</h1>
+    {results.length === 0 && <p>None pending.</p>}
+    {results.map((c: any) => (
+      <form method="POST" action="/api/approve" style="border:1px solid #ccc;padding:12px;margin:10px 0">
+        <p><strong>{c.email}</strong><br />Lulu order: {c.lulu_order}<br />{c.created_at}</p>
+        <input type="hidden" name="id" value={c.id} />
+        <input type="hidden" name="key" value={key} />
+        <button type="submit">Approve and create download link</button>
+      </form>
+    ))}
+  </body>
+</html>
