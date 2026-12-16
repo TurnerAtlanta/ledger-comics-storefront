@@ -1,19 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
+import { liveBooks } from '../data/books';
 const status = Astro.url.searchParams.get('status');
-const msgs = {
+const msgs: Record<string, string> = {
   received: 'Request received. We will verify your Lulu order and email your download link, usually within 24 hours.',
-  duplicate: 'That Lulu order number has already been claimed. Contact us if this is a mistake.',
-  invalid: 'Please enter a valid email and your Lulu order number.',
+  duplicate: 'That Lulu order number has already been claimed for this book. Contact us if this is a mistake.',
+  invalid: 'Please choose a book and enter a valid email and your Lulu order number.',
 };
 const msg = status ? msgs[status] : null;
+const live = liveBooks();
 ---
-<Base title="Free digital copy | LEDGER" description="Bought the print edition on Lulu? Claim your free digital download.">
+<Base title="Free digital copy | LEDGER" description="Bought a printed LEDGER comic on Lulu? Claim your free digital download.">
   <main class="w" style="padding:30px 0;max-width:520px">
     <h1>Get your free digital copy</h1>
-    <p>Bought LEDGER Book 1 in print on Lulu? Enter your email and Lulu order number. We verify the order and email your download link, usually within 24 hours.</p>
+    <p>Bought a LEDGER comic in print on Lulu? Choose the book, then enter your email and Lulu order number. We verify the order and email your download link, usually within 24 hours.</p>
     {msg && <p role="status" style="padding:10px;border:1px solid currentColor">{msg}</p>}
     <form method="POST" action="/api/redeem">
+      <p><label for="book">Book</label><br />
+        <select id="book" name="book" required style="width:100%;padding:10px">
+          {live.map((x) => <option value={x.slug}>Book {x.number}: {x.title}</option>)}
+        </select></p>
       <p><label for="email">Email</label><br /><input id="email" name="email" type="email" required autocomplete="email" style="width:100%;padding:10px" /></p>
       <p><label for="order">Lulu order number</label><br /><input id="order" name="order" required style="width:100%;padding:10px" /></p>
       <button class="btn" type="submit">Request my download</button>
