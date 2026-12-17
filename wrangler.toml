@@ -7,11 +7,12 @@ binding = "ledger_comics_db"
 database_name = "ledger-comics-db"
 database_id = "0d129c84-ac65-44fc-8d8f-c9e8bf70af2d"
 
-[[r2_buckets]]
-bucket_name = "ledger-comics-files"
-binding = "ledger_comics_files"
 
 [vars]
 SITE_URL = "https://ledger.turneratlanta.com"
 LULU_URL = "https://www.lulu.com/shop/grant-ledger/ledger-book-1/paperback/product-e7v22wm.html"
 GUMROAD_URL = "https://hunterjames88.gumroad.com/l/ledger-B1-TheNumberLies"
+
+[[kv_namespaces]]
+binding = "SESSION"
+id = "2e0b354a29684af986e9b8b08e8641fe"
