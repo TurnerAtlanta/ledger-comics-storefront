@@ -7,9 +7,13 @@ const { title = 'LEDGER Comics', description = 'LEDGER: budgeting comics by Gran
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
+    <slot name="head" />
     <style is:global>
       :root{--bg:#fbf8f1;--fg:#14181f;--mut:#555d6b;--card:#fff;--bd:#e4ddcc;--acc:#0f6b4f;--btn:#14181f;--btnfg:#fff}
       @media(prefers-color-scheme:dark){:root{--bg:#0e1116;--fg:#f2efe6;--mut:#a3abb8;--card:#171c24;--bd:#2a313c;--acc:#4cd6a1;--btn:#ffc928;--btnfg:#14181f}}

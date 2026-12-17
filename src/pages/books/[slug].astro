@@ -6,15 +6,32 @@ if (!book) return new Response('Not found', { status: 404 });
 const live = isLive(book);
 const status = Astro.url.searchParams.get('status');
 const next = books.find((x) => x.number === book.number + 1);
-const title = `${book.title} | LEDGER Book ${book.number} Budgeting Comic`;
-const desc = `${book.hook} LEDGER Book ${book.number}: a 24-page budgeting comic with a worksheet and 7-day challenge.`;
+const title = book.seoTitle ?? `${book.title} | LEDGER Book ${book.number} Budgeting Comic`;
+const desc = book.seoDescription ?? `${book.hook} LEDGER Book ${book.number}: a 24-page budgeting comic with a worksheet and 7-day challenge.`;
+const paras = (book.description ?? `A standalone 24-page budgeting comic about ${book.lesson.toLowerCase()}. Face the villain, ${book.villain}, then use the worksheet, glossary, tear-out checklist, mistakes-and-fixes page and 7-day challenge.`).split(/\n\n+/);
+const ld = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Book',
+  name: book.title,
+  alternateName: book.subtitle,
+  author: { '@type': 'Person', name: 'Grant Ledger' },
+  description: desc,
+  bookFormat: 'https://schema.org/Paperback',
+  numberOfPages: 24,
+  inLanguage: 'en',
+}).replace(/</g, '\\u003c');
 ---
 <Base title={title} description={desc}>
+  <Fragment slot="head">
+    {book.keywords && <meta name="keywords" content={book.keywords.join(', ')} />}
+    <script type="application/ld+json" set:html={ld} />
+  </Fragment>
   <main class="w" style="padding:30px 0">
     <p style="color:var(--acc);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px">LEDGER Book {book.number}</p>
     <h1 style="font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;margin:.2em 0">{book.title}</h1>
-    <p style="font-size:1.25rem;color:var(--mut);max-width:640px">{book.hook}</p>
-    <p style="max-width:640px">A standalone 24-page budgeting comic about {book.lesson.toLowerCase()}. Face the villain, {book.villain}, then use the worksheet, glossary, tear-out checklist, mistakes-and-fixes page and 7-day challenge.</p>
+    <p style="color:var(--mut);margin:0">{book.subtitle}</p>
+    <p style="font-size:1.25rem;max-width:640px">{book.hook}</p>
+    {paras.map((p) => <p style="max-width:640px">{p}</p>)}
     {live ? (
       <>
         <div style="display:flex;gap:12px;flex-wrap:wrap;margin:24px 0">
@@ -32,6 +49,12 @@ const desc = `${book.hook} LEDGER Book ${book.number}: a 24-page budgeting comic
         <p><label for="email">Email</label><br /><input id="email" name="email" type="email" required autocomplete="email" style="width:100%;padding:10px" /></p>
         <button class="btn" type="submit">Notify me</button>
       </form>
+    )}
+    {book.toc && (
+      <section aria-labelledby="inside">
+        <h2 id="inside">What is inside</h2>
+        <ul>{book.toc.map((t) => <li>{t}</li>)}</ul>
+      </section>
     )}
     {next && <p><a href={`/books/${next.slug}`}>Next: Book {next.number}, {next.title} &rarr;</a></p>}
   </main>
