@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import { characterBySlug } from '../../data/books';
+const c = characterBySlug(Astro.params.slug ?? '');
+if (!c) return new Response('Not found', { status: 404 });
+---
+<Base title={`${c.name} | LEDGER`} description={c.bio}>
+  <div class="w bio">
+    <img src={c.image} alt={c.name} />
+    <div class="t">
+      <p style="color:var(--acc);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px">{c.role}</p>
+      <h1 style="font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;margin:.2em 0">{c.name}</h1>
+      <p style="font-size:1.2rem">{c.bio}</p>
+      <a class="btn" href="/#books">Read the books</a>
+      <a class="btn alt" href="/characters">All characters</a>
+    </div>
+  </div>
+</Base>

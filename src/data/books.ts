@@ -6,6 +6,7 @@ export type Book = {
   hook: string;
   villain: string;
   lesson: string;
+  image: string;
   status: 'live' | 'soon';
   priceUsd: number | null;
   lulu: string | null;
@@ -20,6 +21,7 @@ const b = (
   number, slug, title,
   subtitle: `LEDGER Book ${number} - A Budgeting Comic About ${lesson}`,
   hook, villain, lesson,
+  image: `/images/ledger_book${String(number).padStart(2, '0')}.png`,
   status: 'soon', priceUsd: null, lulu: null, gumroad: null, gumroadProductId: null,
   ...extra,
 });
@@ -57,3 +59,15 @@ export const books: Book[] = [
 export const isLive = (x: Book) => x.status === 'live' && !!x.lulu && !!x.gumroad;
 export const liveBooks = () => books.filter(isLive);
 export const bySlug = (slug: string) => books.find((x) => x.slug === slug);
+
+export type Character = { slug: string; name: string; role: string; image: string; bio: string };
+
+export const characters: Character[] = [
+  { slug: 'jamie', name: 'Jamie Books', role: 'The Bookkeeper', image: '/images/char_jamie.png',
+    bio: "The everyday hero of LEDGER. Jamie learns the bookkeeper's method one book at a time: Sort, Track, Reconcile, Adjust, Repeat." },
+  { slug: 'auria', name: 'Auria Price', role: 'The Value Guardian', image: '/images/char_auria.png',
+    bio: "Jamie's partner in the field. Her coat shifts into armor when danger strikes, and she teaches that every dollar needs a job." },
+  { slug: 'grant', name: 'Grant Ledger', role: 'The Architect', image: '/images/char_grant.png',
+    bio: 'The strategist and holographic mentor who guides Jamie through all 12 books.' },
+];
+export const characterBySlug = (slug: string) => characters.find((c) => c.slug === slug);

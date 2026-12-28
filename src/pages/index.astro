@@ -1,22 +1,40 @@
 ---
 import Base from '../layouts/Base.astro';
-import { books, isLive } from '../data/books';
+import { books, characters, isLive } from '../data/books';
 ---
 <Base title="LEDGER: The Money Comic Series by Grant Ledger" description="Your money has villains. Meet the heroes. A 12-book budgeting comic series set in Atlanta, with worksheets and 7-day challenges.">
-  <main class="w" style="padding:30px 0">
-    <p style="color:var(--acc);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px">12 standalone comics</p>
-    <h1 style="font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;margin:.2em 0">LEDGER: The Money Comic Series</h1>
-    <p style="font-size:1.25rem;color:var(--mut);max-width:680px">Your money has villains. Meet the heroes.</p>
+  <div class="hero" style={`background-image:url(${books[0].image})`}>
+    <div class="t">
+      <p style="color:#ffc928;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px">12 standalone comics</p>
+      <h1 style="font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;margin:.2em 0">LEDGER: The Money Comic Series</h1>
+      <p style="font-size:1.25rem;max-width:680px">Your money has villains. Meet the heroes.</p>
+      <a class="btn" href="/books/the-number-lies">Start with Book 1</a>
+      <a class="btn alt" href="/characters">Meet the heroes</a>
+    </div>
+  </div>
+  <main class="w" style="padding:30px 20px">
     <p style="max-width:680px">Each book is a 24-page comic with a recap, an 11-page story, a worksheet, a glossary, a checklist, a mistakes-and-fixes page and a 7-day challenge. Start anywhere, or collect all 12 and learn the bookkeeper's method: Sort, Track, Reconcile, Adjust, Repeat.</p>
     <p style="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;max-width:680px"><strong>Bought a print book on Lulu?</strong> Your digital copy is free. <a href="/redeem">Claim it here</a>.</p>
-    <ul style="list-style:none;padding:0;margin:30px 0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">
+    <h2 id="books">The 12 books</h2>
+    <ul class="cards">
       {books.map((x) => (
-        <li style="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px">
-          <p style="margin:0;color:var(--mut);font-size:13px;font-weight:700">BOOK {x.number} &middot; {isLive(x) ? 'AVAILABLE' : 'COMING SOON'}</p>
-          <h2 style="margin:.3em 0;font-size:1.3rem"><a href={`/books/${x.slug}`} style="color:inherit">{x.title}</a></h2>
-          <p style="margin:0 0 8px;color:var(--mut)">{x.hook}</p>
-          <p style="margin:0;font-size:14px">Villain: {x.villain}</p>
+        <li>
+          <a class="card" href={`/books/${x.slug}`}>
+            <img src={x.image} alt={`LEDGER Book ${x.number}: ${x.title}`} loading="lazy" />
+            <div class="b">
+              <p style="margin:0;color:var(--mut);font-size:13px;font-weight:700">BOOK {x.number} &middot; {isLive(x) ? 'AVAILABLE' : 'COMING SOON'}</p>
+              <h3 style="margin:.3em 0;font-size:1.25rem">{x.title}</h3>
+              <p style="margin:0 0 8px;color:var(--mut)">{x.hook}</p>
+              <p style="margin:0;font-size:14px">Villain: {x.villain}</p>
+            </div>
+          </a>
         </li>
+      ))}
+    </ul>
+    <h2>The heroes</h2>
+    <ul class="cards">
+      {characters.map((c) => (
+        <li><a class="card" href={`/characters/${c.slug}`}><img src={c.image} alt={c.name} loading="lazy" /><div class="b"><h3 style="margin:0">{c.name}</h3><p style="margin:0;color:var(--mut)">{c.role}</p></div></a></li>
       ))}
     </ul>
   </main>

@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import { characters } from '../../data/books';
+---
+<Base title="LEDGER Characters | Jamie Books, Auria Price, Grant Ledger" description="Meet the heroes of LEDGER, the 12-book money comic series.">
+  <main class="w" style="padding:30px 20px">
+    <h1>The heroes</h1>
+    <ul class="cards">
+      {characters.map((c) => (
+        <li><a class="card" href={`/characters/${c.slug}`}><img src={c.image} alt={c.name} /><div class="b"><h2 style="margin:0;font-size:1.3rem">{c.name}</h2><p style="margin:0;color:var(--mut)">{c.role}</p></div></a></li>
+      ))}
+    </ul>
+  </main>
+</Base>
