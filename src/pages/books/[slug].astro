@@ -6,23 +6,29 @@ if (!book) return new Response('Not found', { status: 404 });
 const live = isLive(book);
 const status = Astro.url.searchParams.get('status');
 const next = books.find((x) => x.number === book.number + 1);
+const prev = books.find((x) => x.number === book.number - 1);
 const title = `${book.title} | LEDGER Book ${book.number} Budgeting Comic`;
 const desc = `${book.hook} LEDGER Book ${book.number}: a 24-page budgeting comic with a worksheet and 7-day challenge.`;
 ---
 <Base title={title} description={desc}>
-  <main class="w" style="padding:30px 0">
-    <p style="color:var(--acc);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px">LEDGER Book {book.number}</p>
-    <h1 style="font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;margin:.2em 0">{book.title}</h1>
-    <p style="font-size:1.25rem;color:var(--mut);max-width:640px">{book.hook}</p>
-    <p style="max-width:640px">A standalone 24-page budgeting comic about {book.lesson.toLowerCase()}. Face the villain, {book.villain}, then use the worksheet, glossary, tear-out checklist, mistakes-and-fixes page and 7-day challenge.</p>
-    {live ? (
-      <>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin:24px 0">
+  <div class="hero" style={`background-image:url(${book.image})`}>
+    <div class="t">
+      <p style="color:#ffc928;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px">LEDGER Book {book.number}</p>
+      <h1 style="font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;margin:.2em 0">{book.title}</h1>
+      <p style="font-size:1.25rem;max-width:640px">{book.hook}</p>
+      <p style="max-width:640px"><strong>Villain:</strong> {book.villain}<br /><strong>Lesson:</strong> {book.lesson}</p>
+      {live && (
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 0">
           <a class="btn" href={book.lulu!} target="_blank" rel="noopener">Buy the print book{book.priceUsd ? ` $${book.priceUsd.toFixed(2)}` : ''}</a>
           <a class="btn alt" href={book.gumroad!} target="_blank" rel="noopener">Buy the digital download</a>
         </div>
-        <p style="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;max-width:640px"><strong>Bought the print book on Lulu?</strong> Your digital copy is free. <a href="/redeem">Claim it here</a>.</p>
-      </>
+      )}
+    </div>
+  </div>
+  <main class="w" style="padding:30px 20px">
+    <p style="max-width:640px">A standalone 24-page budgeting comic about {book.lesson.toLowerCase()}. Face the villain, {book.villain}, then use the worksheet, glossary, tear-out checklist, mistakes-and-fixes page and 7-day challenge.</p>
+    {live ? (
+      <p style="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;max-width:640px"><strong>Bought the print book on Lulu?</strong> Your digital copy is free. <a href="/redeem">Claim it here</a>.</p>
     ) : (
       <form method="POST" action="/api/subscribe" style="margin:24px 0;max-width:420px">
         <p><strong>Coming soon.</strong> Get an email when Book {book.number} is out.</p>
@@ -33,6 +39,9 @@ const desc = `${book.hook} LEDGER Book ${book.number}: a 24-page budgeting comic
         <button class="btn" type="submit">Notify me</button>
       </form>
     )}
-    {next && <p><a href={`/books/${next.slug}`}>Next: Book {next.number}, {next.title} &rarr;</a></p>}
+    <p style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      {prev ? <a href={`/books/${prev.slug}`}>&larr; Book {prev.number}: {prev.title}</a> : <span />}
+      {next ? <a href={`/books/${next.slug}`}>Book {next.number}: {next.title} &rarr;</a> : <span />}
+    </p>
   </main>
 </Base>

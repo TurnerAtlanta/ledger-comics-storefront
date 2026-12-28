@@ -18,16 +18,29 @@ const { title = 'LEDGER Comics', description = 'LEDGER: budgeting comics by Gran
       .w{max-width:1000px;margin:0 auto;padding:0 20px}
       a{color:var(--acc)}
       a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-      nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+      nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:16px;flex-wrap:wrap}
       nav strong{letter-spacing:.12em}
+      nav .links{display:flex;gap:18px;flex-wrap:wrap}
       footer{border-top:1px solid var(--bd);margin-top:60px;padding:24px 0;color:var(--mut);font-size:14px}
       .btn{display:inline-block;background:var(--btn);color:var(--btnfg);font-weight:800;padding:14px 24px;border-radius:12px;border:0;cursor:pointer;font-size:1rem;text-decoration:none}
       .btn.alt{background:transparent;color:var(--fg);border:2px solid var(--fg)}
+      .hero{position:relative;min-height:88vh;display:flex;align-items:flex-end;background-size:cover;background-position:center top;color:#f6f1e4}
+      .hero::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(11,17,40,.96) 4%,rgba(11,17,40,0) 62%)}
+      .hero .t{position:relative;z-index:2;max-width:900px;padding:40px 20px;margin:0 auto;width:100%}
+      .hero .btn.alt{color:#f6f1e4;border-color:#f6f1e4}
+      .hero p{color:#f6f1e4}
+      .cards{list-style:none;padding:0;margin:30px 0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+      .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;display:block}
+      .card img{width:100%;display:block}
+      .card .b{padding:16px 20px 20px}
+      .bio{display:flex;gap:40px;align-items:flex-end;flex-wrap:wrap;min-height:90vh;padding:30px 20px}
+      .bio img{height:86vh;max-width:100%;object-fit:contain;flex:0 0 auto}
+      .bio .t{flex:1;min-width:260px;padding-bottom:60px}
     </style>
   </head>
   <body>
     <div class="w">
-      <nav aria-label="Main"><a href="/" style="text-decoration:none;color:inherit"><strong>LEDGER</strong></a><a href="/redeem">Free digital copy</a></nav>
+      <nav aria-label="Main"><a href="/" style="text-decoration:none;color:inherit"><strong>LEDGER</strong></a><span class="links"><a href="/#books">Books</a><a href="/characters">Characters</a><a href="/redeem">Free digital copy</a></span></nav>
     </div>
     <slot />
     <footer><div class="w">&copy; Grant Ledger. Educational content only, not individual financial advice.</div></footer>
